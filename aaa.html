@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Senarai Belanja</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rose-primary: #e11d74;
+      --rose-accent: #ec4899;
+      --rose-deep: #9d174d;
+      --text-main: #231019;
+      --text-muted: #784c60;
+      --glass-border: rgba(255, 255, 255, 0.88);
+    }
+
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+      color: var(--text-main);
+      background-color: #fff5f8;
+      background-image:
+        radial-gradient(at 10% 6%, rgba(255, 182, 213, 0.58) 0px, transparent 52%),
+        radial-gradient(at 90% 12%, rgba(252, 207, 232, 0.65) 0px, transparent 50%),
+        radial-gradient(at 80% 70%, rgba(249, 168, 212, 0.40) 0px, transparent 56%),
+        radial-gradient(at 15% 88%, rgba(255, 224, 238, 0.78) 0px, transparent 56%);
+      background-attachment: fixed;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: 136px;
+    }
+
+    /* iPhone 18 Pro Subtle Pink Liquid Glass Surfaces */
+    .liquid-header {
+      background: linear-gradient(180deg, rgba(255, 245, 249, 0.86) 0%, rgba(255, 235, 244, 0.78) 100%);
+      backdrop-filter: blur(26px) saturate(190%);
+      -webkit-backdrop-filter: blur(26px) saturate(190%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 10px 30px -10px rgba(225, 29, 116, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    }
+
+    .liquid-card {
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 242, 248, 0.58) 100%);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      box-shadow:
+        0 10px 26px -8px rgba(225, 29, 116, 0.10),
+        0 2px 6px -1px rgba(157, 23, 77, 0.04),
+        inset 0 1px 1px rgba(255, 255, 255, 0.96);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, border-color 0.22s ease;
+    }
+
+    .liquid-card.is-bought {
+      background: linear-gradient(145deg, rgba(240, 253, 247, 0.76) 0%, rgba(255, 242, 248, 0.56) 100%);
+      border-color: rgba(16, 185, 129, 0.42);
+    }
+
+    .liquid-card.is-excluded {
+      background: rgba(255, 255, 255, 0.42);
+      border-color: rgba(255, 255, 255, 0.65);
+      opacity: 0.72;
+    }
+
+    .liquid-pill {
+      background: rgba(255, 255, 255, 0.68);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      box-shadow:
+        0 4px 14px -4px rgba(225, 29, 116, 0.10),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .liquid-pill.active {
+      background: linear-gradient(135deg, #f43f8e 0%, #e11d74 100%);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow:
+        0 6px 18px -4px rgba(225, 29, 116, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.55);
+    }
+
+    .dynamic-island {
+      background: linear-gradient(180deg, rgba(36, 15, 26, 0.93) 0%, rgba(20, 8, 14, 0.97) 100%);
+      box-shadow:
+        0 6px 20px -4px rgba(24, 10, 17, 0.36),
+        inset 0 1px 0.5px rgba(255, 255, 255, 0.24);
+    }
+
+    .liquid-fab {
+      background: linear-gradient(135deg, #f43f8e 0%, #e11d74 100%);
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow:
+        0 12px 28px -6px rgba(225, 29, 116, 0.45),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.65);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .liquid-fab:active {
+      transform: scale(0.95);
+    }
+
+    /* Check Circle */
+    .buy-check-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 2px solid rgba(225, 29, 116, 0.38);
+      background: rgba(255, 255, 255, 0.88);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .buy-check-btn.is-checked {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      border-color: #059669;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    /* iOS Toggle Switch */
+    .ios-switch {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 42px;
+      height: 24px;
+      border-radius: 999px;
+      background: rgba(157, 23, 77, 0.16);
+      position: relative;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.24s ease;
+      box-shadow: inset 0 1px 2px rgba(131, 24, 67, 0.14);
+    }
+
+    .ios-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(131, 24, 67, 0.24);
+      transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .ios-switch:checked {
+      background: linear-gradient(135deg, #f43f8e 0%, #e11d74 100%);
+    }
+
+    .ios-switch:checked::after {
+      transform: translateX(18px);
+    }
+
+    /* Sub-filter pills */
+    .sub-pill {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      color: #6e4e5d;
+      transition: all 0.2s ease;
+    }
+
+    .sub-pill.active {
+      background: rgba(225, 29, 116, 0.14);
+      border-color: rgba(225, 29, 116, 0.45);
+      color: #be185d;
+      box-shadow: 0 2px 8px -2px rgba(225, 29, 116, 0.2);
+    }
+
+    /* Inputs */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(244, 114, 182, 0.36);
+      box-shadow: inset 0 1px 2px rgba(190, 24, 93, 0.05);
+      transition: all 0.2s ease;
+    }
+
+    .glass-input:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: #e11d74;
+      box-shadow: 0 0 0 3px rgba(244, 63, 142, 0.18);
+    }
+
+    /* Modals: STRICTLY display: none when closed so zero invisible overlays block screen taps */
+    .modal-overlay {
+      display: none !important;
+    }
+
+    .modal-overlay.is-open {
+      display: flex !important;
+    }
+
+    .liquid-modal-box {
+      background: linear-gradient(165deg, rgba(255, 249, 252, 0.96) 0%, rgba(255, 236, 245, 0.94) 100%);
+      backdrop-filter: blur(32px) saturate(200%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      border-radius: 28px;
+      box-shadow:
+        0 24px 60px -12px rgba(131, 24, 67, 0.30),
+        inset 0 1px 1px rgba(255, 255, 255, 0.98);
+    }
+
+    .bottom-dock {
+      background: linear-gradient(180deg, rgba(255, 247, 251, 0.88) 0%, rgba(255, 234, 244, 0.96) 100%);
+      backdrop-filter: blur(28px) saturate(200%);
+      -webkit-backdrop-filter: blur(28px) saturate(200%);
+      border-top: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 -10px 30px -10px rgba(190, 24, 93, 0.16);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Top Liquid Glass Header -->
+  <header class="sticky top-0 z-30 liquid-header pt-2.5 pb-3 px-3.5">
+    <div class="max-w-md mx-auto">
+
+      <!-- Dynamic Island Pill (Sync Status + Room Code) -->
+      <div class="flex justify-center mb-2">
+        <div class="dynamic-island text-white rounded-full px-3.5 py-1.5 flex items-center gap-2 text-[11px] font-medium tracking-tight">
+          <span class="flex items-center gap-1.5">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="syncStatusText">Offline Ready</span>
+          </span>
+          <span class="text-white/25">|</span>
+          <button id="btnOpenRoom" type="button" class="flex items-center gap-1 text-pink-200 font-semibold active:opacity-75">
+            <span>Kod: <strong id="activeRoomLabel" class="text-white">RUMAH-NOV</strong></span>
+            <svg class="w-3 h-3 text-pink-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Title & Share Link -->
+      <div class="flex items-center justify-between mb-2.5">
+        <div>
+          <h1 class="text-[22px] font-extrabold tracking-tight text-[#231019] leading-none">Senarai Belanja</h1>
+          <p id="activeMonthSubtitle" class="text-[11px] font-semibold text-pink-700/80 mt-0.5">Disember 2026 (Bulan 1)</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btnCopyLink" type="button" class="liquid-pill px-2.5 py-1.5 rounded-full text-[11px] font-bold text-pink-700 active:scale-95 flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            <span id="copyLinkLabel">Salin Pautan</span>
+          </button>
+          <button id="btnOpenReset" type="button" class="liquid-pill p-1.5 rounded-full text-pink-700 active:scale-95" aria-label="Tetapan Semula">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="relative mb-2.5">
+        <svg class="w-4 h-4 text-pink-500/75 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Cari barang..."
+          class="w-full liquid-pill rounded-full pl-9 pr-9 py-2 text-sm text-[#231019] placeholder-pink-900/45 focus:outline-none focus:ring-2 focus:ring-pink-400/50" />
+        <button id="clearSearchBtn" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-pink-900/15 text-pink-900 items-center justify-center text-xs font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- 4 Main Navigation Tabs -->
+      <div id="filterTabs" class="grid grid-cols-4 gap-1.5">
+        <button type="button" data-tab="Master List" class="tab-btn liquid-pill active py-1.5 px-1 rounded-full text-[11px] font-bold text-center truncate">Master List</button>
+        <button type="button" data-tab="MySARA" class="tab-btn liquid-pill py-1.5 px-1 rounded-full text-[11px] font-bold text-pink-950/80 text-center truncate">MySARA</button>
+        <button type="button" data-tab="Kategori" class="tab-btn liquid-pill py-1.5 px-1 rounded-full text-[11px] font-bold text-pink-950/80 text-center truncate">Kategori</button>
+        <button type="button" data-tab="Analisis" class="tab-btn liquid-pill py-1.5 px-1 rounded-full text-[11px] font-bold text-pink-950/80 text-center truncate">Analisis</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="max-w-md mx-auto px-3.5 pt-3">
+
+    <!-- Top Live Summary & Global MySARA Mode Card -->
+    <section id="topSummaryCard" class="liquid-card p-3.5 mb-3">
+      <!-- Global MySARA Active/Inactive Toggle Row -->
+      <div class="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-pink-900/10">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span id="saraStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-pink-600 text-white tracking-wide">Mod MySARA: Aktif</span>
+            <button type="button" id="btnEditSaraLimitTop" class="text-[11px] font-bold text-pink-700 underline">Edit Baki</button>
+          </div>
+          <p id="saraModeHint" class="text-[11px] text-pink-950/65 mt-0.5 truncate">Tutup suis ini untuk bulan biasa tanpa MySARA</p>
+        </div>
+        <input id="globalSaraToggle" type="checkbox" class="ios-switch" checked aria-label="Mod MySARA Bulan Ini" />
+      </div>
+
+      <!-- 3 KPI Boxes -->
+      <div id="kpiGridTop" class="grid grid-cols-3 gap-2">
+        <div class="bg-white/75 border border-white/95 rounded-2xl px-2.5 py-2">
+          <div class="text-[10px] font-semibold text-pink-950/60">Anggaran List</div>
+          <div id="topTotalAnggaran" class="text-[13px] font-extrabold text-[#231019] tabular-nums mt-0.5 truncate">RM 0.00</div>
+        </div>
+        <div class="bg-pink-50/90 border border-pink-300/65 rounded-2xl px-2.5 py-2">
+          <div class="text-[10px] font-semibold text-pink-700">Sebenar Beli</div>
+          <div id="topTotalSebenar" class="text-[13px] font-extrabold text-pink-600 tabular-nums mt-0.5 truncate">RM 0.00</div>
+        </div>
+        <div id="topThirdKpiBox" class="bg-white/75 border border-white/95 rounded-2xl px-2.5 py-2">
+          <div class="text-[10px] font-semibold text-pink-950/60" id="topThirdKpiLabel">Baki SARA</div>
+          <div id="topThirdKpiValue" class="text-[13px] font-extrabold text-pink-700 tabular-nums mt-0.5 truncate">RM 90.00</div>
+        </div>
+      </div>
+
+      <!-- MySARA Progress Bar (Visible when MySARA Active) -->
+      <div id="topSaraProgressWrap" class="mt-2.5 pt-2 border-t border-pink-900/5">
+        <div class="flex items-center justify-between text-[11px] mb-1">
+          <span class="text-pink-950/70">Ramalan SARA: <strong id="topSaraEst" class="text-[#231019] tabular-nums">RM 0.00</strong></span>
+          <span class="text-pink-950/75 tabular-nums">Sebenar: <strong id="topSaraActual" class="text-pink-600">RM 0.00</strong> / <span id="topSaraCap">RM 90.00</span></span>
+        </div>
+        <div class="w-full h-2 rounded-full bg-pink-950/10 overflow-hidden">
+          <div id="topSaraBar" class="h-full rounded-full bg-gradient-to-r from-pink-400 via-pink-500 to-rose-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Add Bar (Auto-Average Price Prediction) -->
+    <form id="quickAddForm" class="liquid-card p-2 mb-3 flex items-center gap-2">
+      <input
+        id="quickAddInput"
+        type="text"
+        placeholder="Tambah barang (cth: Telur, Milo, Kicap)..."
+        class="flex-1 bg-transparent px-2.5 py-1.5 text-xs font-medium text-[#231019] placeholder-pink-900/45 focus:outline-none" />
+      <span id="quickAddPreviewPrice" class="hidden text-[11px] font-bold text-pink-700 bg-pink-100/90 px-2 py-1 rounded-full tabular-nums">RM 0.00</span>
+      <button type="submit" class="liquid-fab text-white text-xs font-bold px-3.5 py-2 rounded-2xl shrink-0">
+        + Tambah
+      </button>
+    </form>
+
+    <!-- Dynamic Tab Content Container -->
+    <div id="listContainer" class="space-y-3"></div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-12 liquid-card mt-3 px-6">
+      <p class="text-sm font-bold text-[#231019]">Tiada barang ditemui</p>
+      <p class="text-xs text-pink-900/60 mt-1">Tukar penapis di atas atau tambah barang baharu</p>
+    </div>
+  </main>
+
+  <!-- Sticky Bottom Summary Dock -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bottom-dock px-3 py-2.5">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+      <div class="grid grid-cols-3 gap-1.5 flex-1 min-w-0">
+        <div class="liquid-card rounded-2xl px-1.5 py-1.5 text-center min-w-0">
+          <div class="text-[9px] font-bold uppercase tracking-wider text-pink-950/60">Anggaran</div>
+          <div id="dockAnggaran" class="text-[11px] font-extrabold text-[#231019] tabular-nums truncate">RM 0.00</div>
+        </div>
+        <div class="liquid-card rounded-2xl px-1.5 py-1.5 text-center border-pink-400/60 min-w-0">
+          <div class="text-[9px] font-bold uppercase tracking-wider text-pink-700">Sebenar</div>
+          <div id="dockSebenar" class="text-[11px] font-extrabold text-pink-600 tabular-nums truncate">RM 0.00</div>
+        </div>
+        <div class="liquid-card rounded-2xl px-1.5 py-1.5 text-center min-w-0">
+          <div class="text-[9px] font-bold uppercase tracking-wider text-pink-950/60">Selesai</div>
+          <div id="dockSelesai" class="text-[11px] font-extrabold text-[#231019] tabular-nums truncate">0 / 22</div>
+        </div>
+      </div>
+
+      <button id="btnOpenAdd" type="button" class="liquid-fab w-11 h-11 rounded-full flex items-center justify-center text-white shrink-0" aria-label="Tambah Barang">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+      </button>
+    </div>
+  </footer>
+
+  <!-- Modal 1: Add / Edit Item -->
+  <div id="itemModal" class="modal-overlay fixed inset-0 z-50 items-end sm:items-center justify-center bg-pink-950/35 backdrop-blur-sm p-4">
+    <div class="liquid-modal-box w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="itemModalTitle" class="text-lg font-extrabold text-[#231019]">Tambah Barang</h2>
+        <button id="btnCloseItemModal" type="button" class="w-8 h-8 rounded-full bg-white/90 text-pink-900 flex items-center justify-center font-bold text-sm">✕</button>
+      </div>
+
+      <form id="itemForm" class="space-y-3.5">
+        <input type="hidden" id="editItemId" value="" />
+        <div>
+          <label class="block text-xs font-bold text-pink-950/75 mb-1">Nama Barang</label>
+          <input id="itemNameInput" type="text" required placeholder="Contoh: Telur Gred B, Milo, Gula" class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm font-medium text-[#231019]" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-pink-950/75 mb-1">Kategori</label>
+            <select id="itemCategoryInput" class="w-full glass-input rounded-2xl px-3 py-2.5 text-sm font-medium text-[#231019]">
+              <option value="Barang Dapur">Barang Dapur</option>
+              <option value="Bukan Dapur">Bukan Dapur</option>
+            </select>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-pink-950/75">Purata (RM)</label>
+              <span id="autoPriceBadge" class="text-[10px] font-extrabold text-pink-600">Auto</span>
+            </div>
+            <input id="itemAvgInput" type="number" step="0.01" min="0" required placeholder="0.00" class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm font-bold text-[#231019]" />
+          </div>
+        </div>
+
+        <label class="flex items-center justify-between liquid-card px-3.5 py-3 cursor-pointer">
+          <div>
+            <div class="text-sm font-bold text-[#231019]">Layak MySARA</div>
+            <div class="text-[11px] text-pink-900/60">Auto kesan barangan asas MySARA</div>
+          </div>
+          <input id="itemSaraInput" type="checkbox" class="ios-switch" />
+        </label>
+
+        <label class="flex items-center justify-between liquid-card px-3.5 py-3 cursor-pointer">
+          <div>
+            <div class="text-sm font-bold text-[#231019]">Masuk List Bulan Ini</div>
+            <div class="text-[11px] text-pink-900/60">Tutup jika simpan untuk bulan depan</div>
+          </div>
+          <input id="itemIncludedInput" type="checkbox" class="ios-switch" checked />
+        </label>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button id="btnDeleteItemModal" type="button" class="hidden px-4 py-3.5 rounded-2xl bg-rose-100 text-rose-700 font-bold text-sm active:scale-95">
+            Padam
+          </button>
+          <button id="btnSubmitItemModal" type="submit" class="flex-1 liquid-fab text-white font-bold text-sm py-3.5 rounded-2xl">
+            Simpan Barang
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Edit MySARA Balance & Mode -->
+  <div id="saraModal" class="modal-overlay fixed inset-0 z-50 items-center justify-center bg-pink-950/35 backdrop-blur-sm p-4">
+    <div class="liquid-modal-box w-full max-w-sm p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-[#231019]">Tetapan MySARA Bulan Ini</h3>
+        <button id="btnCloseSaraModal" type="button" class="w-7 h-7 rounded-full bg-white/90 text-pink-900 flex items-center justify-center font-bold text-xs">✕</button>
+      </div>
+      <p class="text-xs text-pink-950/70 mb-3">Tetapkan baki MySARA semasa atau tutup mod MySARA untuk bulan-bulan akan datang.</p>
+
+      <form id="saraSettingsForm" class="space-y-3">
+        <label class="flex items-center justify-between liquid-card px-3.5 py-3 cursor-pointer">
+          <div>
+            <div class="text-xs font-bold text-[#231019]">Guna MySARA Bulan Ini</div>
+            <div class="text-[10px] text-pink-900/60">Matikan jika tiada bantuan SARA</div>
+          </div>
+          <input id="modalSaraEnabled" type="checkbox" class="ios-switch" checked />
+        </label>
+
+        <div>
+          <label class="block text-xs font-bold text-pink-950/75 mb-1">Had Baki MySARA (RM)</label>
+          <input id="modalSaraLimitInput" type="number" step="0.01" min="0" required class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-base font-extrabold text-center text-[#231019]" />
+        </div>
+
+        <button type="submit" class="w-full liquid-fab text-white font-bold text-sm py-3 rounded-2xl">
+          Simpan Tetapan SARA
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Save & Start Next Month -->
+  <div id="newMonthModal" class="modal-overlay fixed inset-0 z-50 items-end sm:items-center justify-center bg-pink-950/35 backdrop-blur-sm p-4">
+    <div class="liquid-modal-box w-full max-w-md p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-extrabold text-[#231019]">Simpan & Mula Bulan Baru</h2>
+        <button id="btnCloseNewMonthModal" type="button" class="w-8 h-8 rounded-full bg-white/90 text-pink-900 flex items-center justify-center font-bold text-sm">✕</button>
+      </div>
+      <p class="text-xs text-pink-950/70 mb-3">Rekod perbelanjaan semasa akan disimpan dalam Analisis, dan senarai akan disediakan untuk bulan seterusnya.</p>
+
+      <form id="newMonthForm" class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-pink-950/75 mb-1">Nama Bulan Seterusnya</label>
+          <input id="nextMonthNameInput" type="text" required placeholder="Contoh: Januari 2027 (Bulan 2)" class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm font-bold text-[#231019]" />
+        </div>
+
+        <label class="flex items-center justify-between liquid-card px-3.5 py-3 cursor-pointer">
+          <div>
+            <div class="text-xs font-bold text-[#231019]">Tutup Mod MySARA Bulan Baru</div>
+            <div class="text-[10px] text-pink-900/60">Bulan depan bayar 100% duit sendiri</div>
+          </div>
+          <input id="nextMonthDisableSara" type="checkbox" class="ios-switch" checked />
+        </label>
+
+        <label class="flex items-center justify-between liquid-card px-3.5 py-3 cursor-pointer">
+          <div>
+            <div class="text-xs font-bold text-[#231019]">Kosongkan Tanda Beli & Harga Sebenar</div>
+            <div class="text-[10px] text-pink-900/60">Kekalkan pilihan item Dalam List / Next Month</div>
+          </div>
+          <input id="nextMonthResetTicks" type="checkbox" class="ios-switch" checked />
+        </label>
+
+        <button type="submit" class="w-full liquid-fab text-white font-bold text-sm py-3.5 rounded-2xl mt-1">
+          Rekod & Mulakan Bulan Baru
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: 2-Device Live Sync Room -->
+  <div id="roomModal" class="modal-overlay fixed inset-0 z-50 items-center justify-center bg-pink-950/35 backdrop-blur-sm p-4">
+    <div class="liquid-modal-box w-full max-w-sm p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-extrabold text-[#231019]">Link 2 Telefon (Live Sync)</h3>
+        <button id="btnCloseRoom" type="button" class="w-7 h-7 rounded-full bg-white/90 text-pink-900 flex items-center justify-center font-bold text-xs">✕</button>
+      </div>
+      <p class="text-xs text-pink-950/70 mb-3">Gunakan kod yang sama pada kedua-dua telefon supaya setiap tanda dan harga dikemas kini serentak.</p>
+
+      <form id="roomForm" class="space-y-3">
+        <input id="roomCodeInput" type="text" maxlength="16" required placeholder="RUMAH-NOV" class="w-full glass-input rounded-2xl px-3.5 py-2.5 text-sm font-extrabold uppercase tracking-wider text-center text-[#231019]" />
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnGenerateRoom" class="liquid-pill py-2.5 rounded-2xl text-xs font-bold text-pink-700">Kod Rawak</button>
+          <button type="submit" class="liquid-fab text-white py-2.5 rounded-2xl text-xs font-bold">Sambung Kod</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5: Reset Options -->
+  <div id="resetModal" class="modal-overlay fixed inset-0 z-50 items-center justify-center bg-pink-950/35 backdrop-blur-sm p-4">
+    <div class="liquid-modal-box w-full max-w-sm p-5 text-center">
+      <h3 class="text-base font-extrabold text-[#231019]">Tetapan Semula Senarai</h3>
+      <p class="text-xs text-pink-900/70 mt-1 mb-4">Pilih tindakan untuk senarai semasa</p>
+      <div class="space-y-2">
+        <button id="btnClearTicks" type="button" class="w-full liquid-pill py-2.5 rounded-2xl text-xs font-bold text-pink-700">
+          Kosongkan Tanda Beli & Harga Sebenar
+        </button>
+        <button id="btnRestoreDefault" type="button" class="w-full bg-rose-600 text-white py-2.5 rounded-2xl text-xs font-bold shadow-md">
+          Pulihkan 22 Barang Asal
+        </button>
+        <button id="btnCancelReset" type="button" class="w-full py-2 text-xs font-bold text-pink-900/60">
+          Batal
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none dynamic-island text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg"></div>
+
+  <!-- 100% Synchronous Core App Script (Renders Instantly, Zero Blocking Dependencies) -->
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_PREFIX = 'senarai_belanja_v5_';
+
+      // 22 Barang Asal dengan Harga Purata Malaysia (RM) & Kelayakan MySARA
+      var DEFAULT_ITEMS = [
+        // Barang Dapur (16 items)
+        { id: 'item-01', order: 1, name: 'Bawang Merah (1kg)', category: 'Barang Dapur', avgPrice: 4.50, actualPrice: '', checked: false, included: true, isSara: true },
+        { id: 'item-02', order: 2, name: 'Bawang Putih (500g)', category: 'Barang Dapur', avgPrice: 4.50, actualPrice: '', checked: false, included: true, isSara: true },
+        { id: 'item-03', order: 3, name: 'Halia (300g)', category: 'Barang Dapur', avgPrice: 3.50, actualPrice: '', checked: false, included: true, isSara: true },
+        { id: 'item-04', order: 4, name: 'Beras (5kg/10kg)', category: 'Barang Dapur', avgPrice: 26.00, actualPrice: '', checked: false, included: true, isSara: true },
+        { id: 'item-05', order: 5, name: 'Sardin Tin Besar', category: 'Barang Dapur', avgPrice: 8.50, actualPrice: '', checked: false, included: true, isSara: true },
+        { id: 'item-06', order: 6, name: 'Maggi Kari Goreng (5 pek)', category: 'Barang Dapur', avgPrice: 6.50, actualPrice: '', checked: false, included: true, isSara: true },
+        { id: 'item-07', order: 7, name: 'Cheese Keping / Cheddar', category: 'Barang Dapur', avgPrice: 11.90, actualPrice: '', checked: false, included: true, isSara: false },
+        { id: 'item-08', order: 8, name: 'Rempah Perap', category: 'Barang Dapur', avgPrice: 6.90, actualPrice: '', checked: false, included: true, isSara: false },
+        { id: 'item-09', order: 9, name: 'Pear + Timun', category: 'Barang Dapur', avgPrice: 9.50, actualPrice: '', checked: false, included: true, isSara: false },
+        { id: 'item-10', order: 10, name: 'Ayam Seekor', category: 'Barang Dapur', avgPrice: 18.00, actualPrice: '', checked: false, included: true, isSara: false },
+        { id: 'item-11', order: 11, name: 'Ikan Talapia / Mata Besar / Siakap', category: 'Barang Dapur', avgPrice: 16.00, actualPrice: '', checked: false, included: true, isSara: false },
+        { id: 'item-12', order: 12, name: 'Ikan Talapia / Ikan Keli', category: 'Barang Dapur', avgPrice: 12.00, actualPrice: '', checked: false, included: true, isSara: false },
+        { id: 'item-13', order: 13, name: 'Cabai Burung (100g)', category: 'Barang Dapur', avgPrice: 3.00, actualPrice: '', checked: false, included: true, isSara: false },
+        { id: 'item-14', order: 14, name: 'Susu Kotak (habiskan SARA)', category: 'Barang Dapur', avgPrice: 7.50, actualPrice: '', checked: false, included: true, isSara: true },
+        { id: 'item-15', order: 15, name: 'Minyak Masak (kalau SARA belum habis)', category: 'Barang Dapur', avgPrice: 13.50, actualPrice: '', checked: false, included: true, isSara: true },
+        { id: 'item-16', order: 16, name: 'Serbuk-serbuk Rempah', category: 'Barang Dapur', avgPrice: 6.00, actualPrice: '', checked: false, included: true, isSara: true },
+
+        // Bukan Dapur (6 items)
+        { id: 'item-17', order: 17, name: 'Ridsect Aerosol', category: 'Bukan Dapur', avgPrice: 13.90, actualPrice: '', checked: false, included: true, isSara: false },
+        { id: 'item-18', order: 18, name: 'Sabun Baju (Serbuk/Cecair)', category: 'Bukan Dapur', avgPrice: 18.90, actualPrice: '', checked: false, included: true, isSara: true },
+        { id: 'item-19', order: 19, name: 'Tisu Basah (2 pek)', category: 'Bukan Dapur', avgPrice: 9.00, actualPrice: '', checked: false, included: true, isSara: false },
+        { id: 'item-20', order: 20, name: 'Tisu Kering (Kotak/Pek)', category: 'Bukan Dapur', avgPrice: 8.50, actualPrice: '', checked: false, included: true, isSara: false },
+        { id: 'item-21', order: 21, name: 'Shampoo', category: 'Bukan Dapur', avgPrice: 15.90, actualPrice: '', checked: false, included: true, isSara: true },
+        { id: 'item-22', order: 22, name: 'Sabun Badan', category: 'Bukan Dapur', avgPrice: 12.90, actualPrice: '', checked: false, included: true, isSara: true }
+      ];
+
+      // Kamus Anggaran Harga Malaysia Automatik
+      var PRICE_DICTIONARY = [
+        { keys: ['beras 10kg'], price: 36.00, cat: 'Barang Dapur', sara: true },
+        { keys: ['beras'], price: 26.00, cat: 'Barang Dapur', sara: true },
+        { keys: ['telur'], price: 13.50, cat: 'Barang Dapur', sara: true },
+        { keys: ['minyak masak 5kg', 'minyak 5kg'], price: 29.90, cat: 'Barang Dapur', sara: true },
+        { keys: ['minyak'], price: 13.50, cat: 'Barang Dapur', sara: true },
+        { keys: ['gula'], price: 2.95, cat: 'Barang Dapur', sara: true },
+        { keys: ['tepung'], price: 3.20, cat: 'Barang Dapur', sara: true },
+        { keys: ['garam'], price: 1.80, cat: 'Barang Dapur', sara: true },
+        { keys: ['roti'], price: 4.20, cat: 'Barang Dapur', sara: true },
+        { keys: ['sardin'], price: 8.50, cat: 'Barang Dapur', sara: true },
+        { keys: ['maggi', 'mi segera', 'mee segera', 'indomie', 'ramen'], price: 6.50, cat: 'Barang Dapur', sara: true },
+        { keys: ['bihun', 'mee', 'kuey teow', 'spageti', 'pasta'], price: 4.50, cat: 'Barang Dapur', sara: true },
+        { keys: ['susu pekat', 'susu cair'], price: 3.60, cat: 'Barang Dapur', sara: true },
+        { keys: ['susu'], price: 7.50, cat: 'Barang Dapur', sara: true },
+        { keys: ['milo', 'vico', 'horlicks', 'nescafe', 'kopi'], price: 14.90, cat: 'Barang Dapur', sara: true },
+        { keys: ['teh'], price: 6.50, cat: 'Barang Dapur', sara: true },
+        { keys: ['biskut', 'oreo'], price: 5.50, cat: 'Barang Dapur', sara: true },
+        { keys: ['kicap'], price: 5.90, cat: 'Barang Dapur', sara: true },
+        { keys: ['sos cili', 'sos tomato', 'sos tiram', 'sos'], price: 4.80, cat: 'Barang Dapur', sara: true },
+        { keys: ['mentega', 'butter', 'marjerin', 'planta', 'kaya', 'jem'], price: 7.50, cat: 'Barang Dapur', sara: false },
+        { keys: ['cheese', 'keju', 'cheddar'], price: 11.90, cat: 'Barang Dapur', sara: false },
+        { keys: ['ayam'], price: 18.00, cat: 'Barang Dapur', sara: false },
+        { keys: ['daging'], price: 18.50, cat: 'Barang Dapur', sara: false },
+        { keys: ['udang', 'sotong'], price: 15.50, cat: 'Barang Dapur', sara: false },
+        { keys: ['ikan bilis'], price: 8.50, cat: 'Barang Dapur', sara: false },
+        { keys: ['ikan'], price: 14.00, cat: 'Barang Dapur', sara: false },
+        { keys: ['sosej', 'nugget', 'bebola'], price: 8.90, cat: 'Barang Dapur', sara: false },
+        { keys: ['bawang putih'], price: 4.50, cat: 'Barang Dapur', sara: true },
+        { keys: ['bawang'], price: 4.50, cat: 'Barang Dapur', sara: true },
+        { keys: ['halia', 'kunyit', 'serai'], price: 3.50, cat: 'Barang Dapur', sara: true },
+        { keys: ['cili', 'cabai', 'lada'], price: 3.00, cat: 'Barang Dapur', sara: false },
+        { keys: ['kentang', 'lobak', 'tomato', 'timun', 'kubis', 'sawi', 'sayur'], price: 4.50, cat: 'Barang Dapur', sara: false },
+        { keys: ['epal', 'oren', 'pisang', 'anggur', 'pear', 'buah'], price: 8.50, cat: 'Barang Dapur', sara: false },
+        { keys: ['rempah perap'], price: 6.90, cat: 'Barang Dapur', sara: false },
+        { keys: ['rempah', 'perencah', 'kiub', 'cukup rasa'], price: 6.00, cat: 'Barang Dapur', sara: true },
+        { keys: ['santan'], price: 3.50, cat: 'Barang Dapur', sara: false },
+        { keys: ['sabun baju', 'detergent', 'dynamo', 'breeze', 'top', 'daia', 'softlan'], price: 18.90, cat: 'Bukan Dapur', sara: true },
+        { keys: ['sabun pinggan', 'sunlight', 'glo'], price: 5.90, cat: 'Bukan Dapur', sara: true },
+        { keys: ['sabun badan', 'mandian', 'lifebuoy', 'dettol', 'dove'], price: 12.90, cat: 'Bukan Dapur', sara: true },
+        { keys: ['shampoo', 'syampu'], price: 15.90, cat: 'Bukan Dapur', sara: true },
+        { keys: ['ubat gigi', 'colgate', 'darlie', 'berus gigi'], price: 7.90, cat: 'Bukan Dapur', sara: true },
+        { keys: ['tisu basah'], price: 9.00, cat: 'Bukan Dapur', sara: false },
+        { keys: ['tisu'], price: 8.50, cat: 'Bukan Dapur', sara: false },
+        { keys: ['ridsect', 'ubat nyamuk'], price: 13.90, cat: 'Bukan Dapur', sara: false },
+        { keys: ['lampin', 'pampers', 'diapers'], price: 32.00, cat: 'Bukan Dapur', sara: false },
+        { keys: ['tuala wanita', 'pad', 'kotex'], price: 9.50, cat: 'Bukan Dapur', sara: false }
+      ];
+
+      function estimateItem(rawName) {
+        var clean = String(rawName || '').trim().toLowerCase();
+        if (!clean) return { avgPrice: 0, category: 'Barang Dapur', isSara: false };
+        for (var i = 0; i < PRICE_DICTIONARY.length; i++) {
+          var entry = PRICE_DICTIONARY[i];
+          for (var j = 0; j < entry.keys.length; j++) {
+            if (clean.indexOf(entry.keys[j]) !== -1) {
+              return { avgPrice: entry.price, category: entry.cat, isSara: entry.sara };
+            }
+          }
+        }
+        return { avgPrice: 6.50, category: 'Barang Dapur', isSara: false };
+      }
+
+      function cloneDefaultItems() {
+        return DEFAULT_ITEMS.map(function (it) {
+          return {
+            id: it.id,
+            order: it.order,
+            createdAt: it.order,
+            name: it.name,
+            category: it.category,
+            avgPrice: it.avgPrice,
+            actualPrice: '',
+            checked: false,
+            included: true,
+            isSara: it.isSara
+          };
+        });
+      }
+
+      function getRoomCode() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var urlRoom = params.get('room');
+          if (urlRoom && urlRoom.trim()) {
+            return urlRoom.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16);
+          }
+          var saved = localStorage.getItem(STORAGE_PREFIX + 'active_room');
+          if (saved && saved.trim()) {
+            return saved.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16);
+          }
+        } catch (e) {}
+        return 'RUMAH-NOV';
+      }
+
+      function loadState(room) {
+        var fallback = {
+          items: cloneDefaultItems(),
+          saraEnabled: true,
+          saraLimit: 90.00,
+          activeMonthLabel: 'Disember 2026 (Bulan 1)',
+          history: [],
+          updatedAt: 0
+        };
+        try {
+          var raw = localStorage.getItem(STORAGE_PREFIX + 'state_' + room);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.items) && parsed.items.length > 0) {
+              return {
+                items: parsed.items,
+                saraEnabled: typeof parsed.saraEnabled === 'boolean' ? parsed.saraEnabled : true,
+                saraLimit: typeof parsed.saraLimit === 'number' && !isNaN(parsed.saraLimit) ? parsed.saraLimit : 90.00,
+                activeMonthLabel: parsed.activeMonthLabel || 'Disember 2026 (Bulan 1)',
+                history: Array.isArray(parsed.history) ? parsed.history : [],
+                updatedAt: parsed.updatedAt || 0
+              };
+            }
+          }
+        } catch (e) {}
+        saveStateLocal(room, fallback);
+        return fallback;
+      }
+
+      function saveStateLocal(room, stateObj) {
+        try {
+          localStorage.setItem(STORAGE_PREFIX + 'state_' + room, JSON.stringify(stateObj));
+          localStorage.setItem(STORAGE_PREFIX + 'active_room', room);
+        } catch (e) {}
+      }
+
+      var currentRoom = getRoomCode();
+      var appState = loadState(currentRoom);
+
+      var currentTab = 'Master List';
+      var masterFilter = 'all'; // 'all' | 'included' | 'next'
+      var categoryFilter = 'all'; // 'all' | 'unbought' | 'bought'
+      var selectedMonthId = 'current';
+      var searchQuery = '';
+      var manualPriceEdited = false;
+
+      function formatRM(val) {
+        var n = parseFloat(val);
+        if (isNaN(n)) return 'RM 0.00';
+        return 'RM ' + n.toFixed(2);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      var toastTimer = null;
+      function showToast(msg) {
+        var el = document.getElementById('toastBanner');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+        }, 2100);
+      }
+
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('is-open');
+      }
+
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('is-open');
+      }
+
+      function persistAndSync(pushCloud) {
+        appState.updatedAt = Date.now();
+        saveStateLocal(currentRoom, appState);
+        if (pushCloud && window.__pushCloudState) {
+          window.__pushCloudState(currentRoom, appState);
+        }
+      }
+
+      // Compute all active list figures
+      function getMetrics() {
+        var totalAnggaran = 0;
+        var totalSebenar = 0;
+        var includedCount = 0;
+        var boughtCount = 0;
+        var saraAnggaran = 0;
+        var saraSebenar = 0;
+        var dapurTotal = 0;
+        var bukanDapurTotal = 0;
+        var breakdown = [];
+
+        appState.items.forEach(function (it) {
+          if (it.included === false) return;
+          includedCount++;
+
+          var avg = parseFloat(it.avgPrice) || 0;
+          var hasActual = it.actualPrice !== '' && it.actualPrice !== null && !isNaN(parseFloat(it.actualPrice));
+          var actualVal = hasActual ? parseFloat(it.actualPrice) : 0;
+
+          totalAnggaran += avg;
+          if (it.isSara) {
+            saraAnggaran += avg;
+          }
+
+          var effectiveCost = avg;
+          if (it.checked || hasActual) {
+            effectiveCost = hasActual ? actualVal : avg;
+            totalSebenar += effectiveCost;
+            if (it.isSara) {
+              saraSebenar += effectiveCost;
+            }
+          }
+
+          if (it.checked) {
+            boughtCount++;
+          }
+
+          var catCost = (it.checked || hasActual) ? effectiveCost : avg;
+          if (it.category === 'Barang Dapur') {
+            dapurTotal += catCost;
+          } else {
+            bukanDapurTotal += catCost;
+          }
+
+          breakdown.push({
+            name: it.name,
+            price: catCost,
+            isSara: !!it.isSara
+          });
+        });
+
+        return {
+          totalAnggaran: totalAnggaran,
+          totalSebenar: totalSebenar,
+          includedCount: includedCount,
+          boughtCount: boughtCount,
+          saraAnggaran: saraAnggaran,
+          saraSebenar: saraSebenar,
+          dapurTotal: dapurTotal,
+          bukanDapurTotal: bukanDapurTotal,
+          breakdown: breakdown
+        };
+      }
+
+      // Update Header Summary, MySARA Bar, and Bottom Dock
+      function updateSummaries() {
+        var m = getMetrics();
+        var saraActive = !!appState.saraEnabled;
+        var limit = parseFloat(appState.saraLimit) || 0;
+
+        document.getElementById('activeRoomLabel').textContent = currentRoom;
+        document.getElementById('activeMonthSubtitle').textContent = appState.activeMonthLabel;
+
+        var globalToggle = document.getElementById('globalSaraToggle');
+        if (globalToggle) globalToggle.checked = saraActive;
+
+        var badge = document.getElementById('saraStatusBadge');
+        var hint = document.getElementById('saraModeHint');
+        var editBtn = document.getElementById('btnEditSaraLimitTop');
+        var progressWrap = document.getElementById('topSaraProgressWrap');
+        var thirdLabel = document.getElementById('topThirdKpiLabel');
+        var thirdVal = document.getElementById('topThirdKpiValue');
+
+        document.getElementById('topTotalAnggaran').textContent = formatRM(m.totalAnggaran);
+        document.getElementById('topTotalSebenar').textContent = formatRM(m.totalSebenar);
+
+        document.getElementById('dockAnggaran').textContent = formatRM(m.totalAnggaran);
+        document.getElementById('dockSebenar').textContent = formatRM(m.totalSebenar);
+        document.getElementById('dockSelesai').textContent = m.boughtCount + ' / ' + m.includedCount;
+
+        if (saraActive) {
+          badge.textContent = 'Mod MySARA: Aktif';
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-pink-600 text-white tracking-wide';
+          hint.textContent = 'Tutup suis ini untuk bulan biasa tanpa MySARA';
+          editBtn.classList.remove('hidden');
+          progressWrap.classList.remove('hidden');
+
+          var remain = limit - m.saraSebenar;
+          thirdLabel.textContent = 'Baki SARA';
+          if (remain >= 0) {
+            thirdVal.textContent = formatRM(remain);
+            thirdVal.className = 'text-[13px] font-extrabold text-pink-700 tabular-nums mt-0.5 truncate';
+          } else {
+            thirdVal.textContent = '-' + formatRM(Math.abs(remain));
+            thirdVal.className = 'text-[13px] font-extrabold text-rose-600 tabular-nums mt-0.5 truncate';
+          }
+
+          document.getElementById('topSaraEst').textContent = formatRM(m.saraAnggaran);
+          document.getElementById('topSaraActual').textContent = formatRM(m.saraSebenar);
+          document.getElementById('topSaraCap').textContent = formatRM(limit);
+
+          var pct = limit > 0 ? Math.min(100, Math.max(0, (m.saraSebenar / limit) * 100)) : 0;
+          var barEl = document.getElementById('topSaraBar');
+          barEl.style.width = pct + '%';
+          barEl.className = remain < 0
+            ? 'h-full rounded-full bg-gradient-to-r from-rose-500 to-red-600 transition-all duration-300'
+            : 'h-full rounded-full bg-gradient-to-r from-pink-400 via-pink-500 to-rose-600 transition-all duration-300';
+        } else {
+          badge.textContent = 'Tiada MySARA';
+          badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-pink-950/15 text-pink-900 tracking-wide';
+          hint.textContent = 'Bulan biasa — semua bayaran guna duit sendiri';
+          editBtn.classList.add('hidden');
+          progressWrap.classList.add('hidden');
+
+          var diff = m.totalAnggaran - m.totalSebenar;
+          thirdLabel.textContent = diff >= 0 ? 'Baki Bajet' : 'Terlebih';
+          thirdVal.textContent = formatRM(Math.abs(diff));
+          thirdVal.className = diff >= 0
+            ? 'text-[13px] font-extrabold text-emerald-700 tabular-nums mt-0.5 truncate'
+            : 'text-[13px] font-extrabold text-rose-600 tabular-nums mt-0.5 truncate';
+        }
+      }
+
+      // Render Master List Item Card (Compact, High-Density, Checkable + Actual Price + Include/Next-Month Switch)
+      function buildMasterCard(item) {
+        var isIncluded = item.included !== false;
+        var hasActual = item.actualPrice !== '' && item.actualPrice !== null && !isNaN(parseFloat(item.actualPrice));
+        var card = document.createElement('div');
+        card.dataset.id = item.id;
+
+        card.className = 'liquid-card p-3 ' + (!isIncluded ? 'is-excluded' : (item.checked ? 'is-bought' : ''));
+
+        var saraPill = (appState.saraEnabled && item.isSara)
+          ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-pink-600 text-white">MySARA</span>'
+          : '';
+
+        var statusTag = !isIncluded
+          ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-amber-500/20 text-amber-800">Simpan Next Month</span>'
+          : (item.checked
+            ? '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-emerald-500/20 text-emerald-700">Sudah Beli</span>'
+            : '<span class="px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-pink-500/15 text-pink-700">Dalam List</span>');
+
+        card.innerHTML =
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div class="flex items-start gap-2.5 flex-1 min-w-0">' +
+              '<button type="button" data-action="toggle-buy" class="buy-check-btn mt-0.5 ' + (item.checked ? 'is-checked' : '') + '" aria-label="Tanda beli">' +
+                (item.checked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>' : '') +
+              '</button>' +
+              '<div class="flex-1 min-w-0">' +
+                '<div class="text-[13.5px] font-bold leading-snug ' + (item.checked ? 'line-through text-emerald-900/75' : 'text-[#231019]') + '">' +
+                  escapeHtml(item.name) +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-1 mt-1">' +
+                  '<span class="text-[10px] font-medium text-pink-950/60">' + escapeHtml(item.category) + '</span>' +
+                  saraPill +
+                  statusTag +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="flex flex-col items-end gap-1 shrink-0">' +
+              '<input type="checkbox" data-action="toggle-include" class="ios-switch" ' + (isIncluded ? 'checked' : '') + ' aria-label="Masuk list bulan ini" />' +
+              '<span class="text-[9px] font-bold ' + (isIncluded ? 'text-pink-700' : 'text-pink-950/50') + '">' +
+                (isIncluded ? 'Dalam List' : 'Next Month') +
+              '</span>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="flex items-center justify-between gap-2 mt-2.5 pt-2 border-t border-pink-900/10">' +
+            '<div class="text-[11px] font-semibold text-pink-950/65 tabular-nums">' +
+              'Anggaran: <strong class="text-[#231019]">' + formatRM(item.avgPrice) + '</strong>' +
+            '</div>' +
+
+            '<div class="flex items-center gap-1.5">' +
+              '<div class="flex items-center glass-input rounded-xl px-2 py-1">' +
+                '<span class="text-[10px] font-bold text-pink-700 mr-1">Sebenar RM</span>' +
+                '<input type="number" inputmode="decimal" step="0.01" min="0" data-action="actual-price" value="' + escapeHtml(item.actualPrice) + '" placeholder="' + (parseFloat(item.avgPrice) || 0).toFixed(2) + '" class="w-14 bg-transparent text-right text-xs font-extrabold text-[#231019] focus:outline-none tabular-nums" />' +
+              '</div>' +
+              '<button type="button" data-action="edit-item" class="p-1.5 rounded-xl bg-white/75 text-pink-700 active:scale-90" aria-label="Sunting">' +
+                '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125" /></svg>' +
+              '</button>' +
+              '<button type="button" data-action="delete-item" class="p-1.5 rounded-xl bg-white/75 text-rose-600 active:scale-90" aria-label="Padam">' +
+                '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" /></svg>' +
+              '</button>' +
+            '</div>' +
+          '</div>';
+
+        return card;
+      }
+
+      // Render Active Shopping Card (Used in Tab 2 MySARA & Tab 3 Kategori)
+      function buildShoppingCard(item) {
+        var card = document.createElement('div');
+        card.dataset.id = item.id;
+        card.className = 'liquid-card p-3.5 ' + (item.checked ? 'is-bought' : '');
+
+        var saraBadge = (appState.saraEnabled && item.isSara)
+          ? '<span class="px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-pink-600 text-white">MySARA</span>'
+          : '';
+
+        card.innerHTML =
+          '<div class="flex items-center justify-between gap-2.5">' +
+            '<div class="flex items-center gap-2.5 flex-1 min-w-0">' +
+              '<button type="button" data-action="toggle-buy" class="buy-check-btn ' + (item.checked ? 'is-checked' : '') + '">' +
+                (item.checked ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>' : '') +
+              '</button>' +
+              '<div class="flex-1 min-w-0">' +
+                '<div class="text-sm font-bold leading-snug ' + (item.checked ? 'line-through text-emerald-900/75' : 'text-[#231019]') + '">' +
+                  escapeHtml(item.name) +
+                '</div>' +
+                '<div class="flex items-center gap-1.5 mt-0.5">' +
+                  '<span class="text-[11px] font-medium text-pink-950/60">Anggaran ' + formatRM(item.avgPrice) + '</span>' +
+                  saraBadge +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="flex items-center glass-input rounded-2xl px-2.5 py-1.5 shrink-0">' +
+              '<span class="text-[11px] font-bold text-pink-700 mr-1">RM</span>' +
+              '<input type="number" inputmode="decimal" step="0.01" min="0" data-action="actual-price" value="' + escapeHtml(item.actualPrice) + '" placeholder="' + (parseFloat(item.avgPrice) || 0).toFixed(2) + '" class="w-16 bg-transparent text-right text-sm font-extrabold text-[#231019] focus:outline-none tabular-nums" />' +
+            '</div>' +
+          '</div>';
+
+        return card;
+      }
+
+      // Render Tab 2: MySARA Dedicated Dashboard
+      function renderSaraTab(container) {
+        var m = getMetrics();
+        var limit = parseFloat(appState.saraLimit) || 0;
+        var ramalanBaki = limit - m.saraAnggaran;
+        var sebenarBaki = limit - m.saraSebenar;
+
+        var overview = document.createElement('div');
+        overview.className = 'liquid-card p-4 mb-3';
+        overview.innerHTML =
+          '<div class="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-pink-900/10">' +
+            '<div>' +
+              '<div class="text-xs font-extrabold text-[#231019]">Status Bantuan MySARA</div>' +
+              '<div class="text-[11px] text-pink-950/65">' + (appState.saraEnabled ? 'Aktif untuk bulan ini' : 'Dimatikan (Bulan biasa tanpa SARA)') + '</div>' +
+            '</div>' +
+            '<input type="checkbox" data-action="toggle-sara-mode" class="ios-switch" ' + (appState.saraEnabled ? 'checked' : '') + ' />' +
+          '</div>' +
+
+          '<div class="flex items-center justify-between gap-2 mb-3">' +
+            '<span class="text-xs font-bold text-pink-950/75">Had Baki MySARA (RM):</span>' +
+            '<div class="flex items-center glass-input rounded-2xl px-3 py-1.5">' +
+              '<span class="text-xs font-bold text-pink-700 mr-1">RM</span>' +
+              '<input type="number" inputmode="decimal" step="0.01" min="0" data-action="sara-limit-inline" value="' + limit.toFixed(2) + '" class="w-20 bg-transparent text-right text-sm font-extrabold text-[#231019] focus:outline-none tabular-nums" />' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-2 gap-2.5">' +
+            '<div class="bg-white/80 border border-white rounded-2xl p-3">' +
+              '<div class="text-[10px] font-bold uppercase text-pink-950/65">Ramalan MySARA</div>' +
+              '<div class="text-base font-extrabold text-[#231019] tabular-nums mt-0.5">' + formatRM(m.saraAnggaran) + '</div>' +
+              '<div class="text-[11px] font-bold mt-1 ' + (ramalanBaki >= 0 ? 'text-emerald-700' : 'text-rose-600') + ' tabular-nums">' +
+                (ramalanBaki >= 0 ? 'Baki Ramalan: ' + formatRM(ramalanBaki) : 'Terlebih: ' + formatRM(Math.abs(ramalanBaki))) +
+              '</div>' +
+            '</div>' +
+            '<div class="bg-pink-50/95 border border-pink-300/70 rounded-2xl p-3">' +
+              '<div class="text-[10px] font-bold uppercase text-pink-700">Sebenar MySARA</div>' +
+              '<div class="text-base font-extrabold text-pink-600 tabular-nums mt-0.5">' + formatRM(m.saraSebenar) + '</div>' +
+              '<div class="text-[11px] font-bold mt-1 ' + (sebenarBaki >= 0 ? 'text-emerald-700' : 'text-rose-600') + ' tabular-nums">' +
+                (sebenarBaki >= 0 ? 'Baki Sebenar: ' + formatRM(sebenarBaki) : 'Terlebih: ' + formatRM(Math.abs(sebenarBaki))) +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        container.appendChild(overview);
+
+        if (!appState.saraEnabled) {
+          var notice = document.createElement('div');
+          notice.className = 'liquid-card p-5 text-center';
+          notice.innerHTML =
+            '<p class="text-sm font-bold text-[#231019]">Mod MySARA Dimatikan</p>' +
+            '<p class="text-xs text-pink-950/65 mt-1">Semua perbelanjaan bulan ini dikira sebagai bayaran tunai / duit sendiri. Hidupkan suis di atas jika ingin guna MySARA.</p>';
+          container.appendChild(notice);
+          return;
+        }
+
+        var query = searchQuery.trim().toLowerCase();
+        var saraItems = appState.items.filter(function (it) {
+          return it.included !== false && it.isSara && (!query || it.name.toLowerCase().includes(query));
+        });
+
+        if (saraItems.length === 0) {
+          document.getElementById('emptyState').classList.remove('hidden');
+          return;
+        }
+
+        saraItems.forEach(function (it) {
+          container.appendChild(buildShoppingCard(it));
+        });
+      }
+
+      // Render Tab 4: Analisis (Hasil Perbelanjaan Kami)
+      function renderAnalisisTab(container) {
+        var m = getMetrics();
+        var limit = parseFloat(appState.saraLimit) || 0;
+        var currentActualOrEst = m.totalSebenar > 0 ? m.totalSebenar : m.totalAnggaran;
+        var currentSaraUsed = appState.saraEnabled
+          ? Math.min(limit, m.saraSebenar > 0 ? m.saraSebenar : m.saraAnggaran)
+          : 0;
+
+        var liveRecord = {
+          id: 'current',
+          label: appState.activeMonthLabel,
+          isLive: true,
+          isProjected: m.totalSebenar === 0,
+          totalAnggaran: m.totalAnggaran,
+          totalSebenar: currentActualOrEst,
+          saraUsed: currentSaraUsed,
+          dapurTotal: m.dapurTotal,
+          bukanDapurTotal: m.bukanDapurTotal,
+          boughtCount: m.boughtCount,
+          includedCount: m.includedCount,
+          topItems: m.breakdown.slice().sort(function (a, b) { return b.price - a.price; }).slice(0, 5)
+        };
+
+        var allMonths = [liveRecord].concat(appState.history || []);
+        var activeMonth = allMonths.find(function (x) { return x.id === selectedMonthId; }) || liveRecord;
+        selectedMonthId = activeMonth.id;
+
+        var cashPaid = Math.max(0, activeMonth.totalSebenar - activeMonth.saraUsed);
+        var diffBudget = activeMonth.totalAnggaran - activeMonth.totalSebenar;
+        var catSum = (activeMonth.dapurTotal + activeMonth.bukanDapurTotal) || 1;
+        var dapurPct = Math.round((activeMonth.dapurTotal / catSum) * 100);
+        var bukanPct = 100 - dapurPct;
+        var maxBarVal = Math.max.apply(null, allMonths.map(function (x) { return Math.max(x.totalAnggaran, x.totalSebenar); }).concat([100]));
+
+        // 1. Month Selector & Save New Month Card
+        var headerCard = document.createElement('div');
+        headerCard.className = 'liquid-card p-4';
+        headerCard.innerHTML =
+          '<div class="flex items-center justify-between gap-2 mb-3">' +
+            '<div>' +
+              '<h2 class="text-base font-extrabold text-[#231019]">Hasil Perbelanjaan Kami</h2>' +
+              '<p class="text-[11px] text-pink-950/65">Data & rekod perbelanjaan bulanan</p>' +
+            '</div>' +
+            '<button type="button" data-action="open-new-month" class="liquid-fab text-white px-3 py-1.5 rounded-full text-[11px] font-bold">' +
+              '+ Bulan Baru' +
+            '</button>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">' +
+            allMonths.map(function (mon) {
+              return '<button type="button" data-action="select-month" data-month-id="' + escapeHtml(mon.id) + '" class="sub-pill ' + (mon.id === activeMonth.id ? 'active' : '') + ' px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap">' +
+                escapeHtml(mon.label) +
+              '</button>';
+            }).join('') +
+          '</div>';
+        container.appendChild(headerCard);
+
+        // 2. Main KPI Summary Card
+        var kpiCard = document.createElement('div');
+        kpiCard.className = 'liquid-card p-4';
+        kpiCard.innerHTML =
+          '<div class="flex items-center justify-between mb-1.5">' +
+            '<span class="text-xs font-bold text-pink-950/75">' + (activeMonth.isProjected ? 'Unjuran Bulan Ini' : 'Jumlah Perbelanjaan') + '</span>' +
+            '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ' + (diffBudget >= 0 ? 'bg-emerald-500/15 text-emerald-700' : 'bg-rose-500/15 text-rose-700') + '">' +
+              (diffBudget >= 0 ? 'Jimat ' + formatRM(diffBudget) : 'Lebih ' + formatRM(Math.abs(diffBudget))) +
+            '</span>' +
+          '</div>' +
+          '<div class="flex items-baseline gap-2 mb-3">' +
+            '<span class="text-2xl font-extrabold text-pink-600 tabular-nums">' + formatRM(activeMonth.totalSebenar) + '</span>' +
+            '<span class="text-xs text-pink-950/60 tabular-nums">drpd anggaran ' + formatRM(activeMonth.totalAnggaran) + '</span>' +
+          '</div>' +
+          '<div class="grid grid-cols-2 gap-2.5">' +
+            '<div class="bg-pink-50/90 border border-pink-300/65 rounded-2xl p-3">' +
+              '<div class="text-[10px] font-bold uppercase text-pink-700">Bayar MySARA</div>' +
+              '<div class="text-sm font-extrabold text-pink-700 tabular-nums mt-0.5">' + formatRM(activeMonth.saraUsed) + '</div>' +
+              '<div class="text-[10px] text-pink-950/60 mt-0.5">' + (activeMonth.saraUsed > 0 ? 'Subsidi kerajaan' : 'Tiada SARA bulan ini') + '</div>' +
+            '</div>' +
+            '<div class="bg-white/80 border border-white rounded-2xl p-3">' +
+              '<div class="text-[10px] font-bold uppercase text-pink-950/65">Duit Sendiri</div>' +
+              '<div class="text-sm font-extrabold text-[#231019] tabular-nums mt-0.5">' + formatRM(cashPaid) + '</div>' +
+              '<div class="text-[10px] text-pink-950/60 mt-0.5">' + activeMonth.boughtCount + '/' + activeMonth.includedCount + ' item dibeli</div>' +
+            '</div>' +
+          '</div>';
+        container.appendChild(kpiCard);
+
+        // 3. Category Split Bar Card
+        var catCard = document.createElement('div');
+        catCard.className = 'liquid-card p-4';
+        catCard.innerHTML =
+          '<h3 class="text-xs font-extrabold uppercase tracking-wider text-pink-950/75 mb-2.5">Pecahan Kategori</h3>' +
+          '<div class="w-full h-3.5 rounded-full bg-pink-950/10 overflow-hidden flex mb-3">' +
+            '<div class="h-full bg-gradient-to-r from-pink-500 to-rose-500" style="width: ' + dapurPct + '%"></div>' +
+            '<div class="h-full bg-gradient-to-r from-amber-400 to-orange-400" style="width: ' + bukanPct + '%"></div>' +
+          '</div>' +
+          '<div class="grid grid-cols-2 gap-2.5">' +
+            '<div class="bg-white/75 rounded-2xl p-2.5 border border-white">' +
+              '<div class="flex items-center gap-1.5 text-[11px] font-bold text-[#231019]"><span class="w-2.5 h-2.5 rounded-full bg-pink-500"></span>Barang Dapur</div>' +
+              '<div class="text-sm font-extrabold text-pink-700 tabular-nums mt-1">' + formatRM(activeMonth.dapurTotal) + ' <span class="text-[10px] text-pink-950/55">(' + dapurPct + '%)</span></div>' +
+            '</div>' +
+            '<div class="bg-white/75 rounded-2xl p-2.5 border border-white">' +
+              '<div class="flex items-center gap-1.5 text-[11px] font-bold text-[#231019]"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>Bukan Dapur</div>' +
+              '<div class="text-sm font-extrabold text-[#231019] tabular-nums mt-1">' + formatRM(activeMonth.bukanDapurTotal) + ' <span class="text-[10px] text-pink-950/55">(' + bukanPct + '%)</span></div>' +
+            '</div>' +
+          '</div>';
+        container.appendChild(catCard);
+
+        // 4. Visual Bar Chart Comparing Months
+        var trendCard = document.createElement('div');
+        trendCard.className = 'liquid-card p-4';
+        trendCard.innerHTML =
+          '<div class="flex items-center justify-between mb-3">' +
+            '<h3 class="text-xs font-extrabold uppercase tracking-wider text-pink-950/75">Carta Perbandingan Bulanan</h3>' +
+            '<span class="text-[10px] font-bold text-pink-700">' + allMonths.length + ' Bulan</span>' +
+          '</div>' +
+          '<div class="space-y-2.5">' +
+            allMonths.map(function (mon) {
+              var w = Math.min(100, Math.max(8, Math.round((mon.totalSebenar / maxBarVal) * 100)));
+              return '<div>' +
+                '<div class="flex items-center justify-between text-xs mb-1">' +
+                  '<span class="font-bold text-[#231019]">' + escapeHtml(mon.label) + '</span>' +
+                  '<span class="font-extrabold text-pink-600 tabular-nums">' + formatRM(mon.totalSebenar) + '</span>' +
+                '</div>' +
+                '<div class="w-full h-2.5 rounded-full bg-pink-950/10 overflow-hidden">' +
+                  '<div class="h-full rounded-full bg-gradient-to-r from-pink-400 to-rose-600" style="width: ' + w + '%"></div>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+        container.appendChild(trendCard);
+
+        // 5. Top 5 Highest Cost Items
+        if (activeMonth.topItems && activeMonth.topItems.length > 0) {
+          var topCard = document.createElement('div');
+          topCard.className = 'liquid-card p-4';
+          topCard.innerHTML =
+            '<h3 class="text-xs font-extrabold uppercase tracking-wider text-pink-950/75 mb-2.5">Top 5 Kos Tertinggi</h3>' +
+            '<div class="space-y-2">' +
+              activeMonth.topItems.map(function (it, idx) {
+                return '<div class="flex items-center justify-between bg-white/75 rounded-xl px-3 py-2 border border-white">' +
+                  '<div class="flex items-center gap-2 min-w-0">' +
+                    '<span class="w-5 h-5 rounded-full bg-pink-100 text-pink-700 text-[10px] font-extrabold flex items-center justify-center shrink-0">' + (idx + 1) + '</span>' +
+                    '<span class="text-xs font-bold text-[#231019] truncate">' + escapeHtml(it.name) + '</span>' +
+                  '</div>' +
+                  '<span class="text-xs font-extrabold text-pink-700 tabular-nums ml-2 shrink-0">' + formatRM(it.price) + '</span>' +
+                '</div>';
+              }).join('') +
+            '</div>';
+          container.appendChild(topCard);
+        }
+      }
+
+      // Main Render Loop
+      function renderApp() {
+        updateSummaries();
+
+        var container = document.getElementById('listContainer');
+        var emptyState = document.getElementById('emptyState');
+        var topSummaryCard = document.getElementById('topSummaryCard');
+        var quickAddForm = document.getElementById('quickAddForm');
+
+        container.innerHTML = '';
+        emptyState.classList.add('hidden');
+
+        if (currentTab === 'Analisis') {
+          topSummaryCard.classList.add('hidden');
+          quickAddForm.classList.add('hidden');
+          renderAnalisisTab(container);
+          return;
+        }
+
+        topSummaryCard.classList.remove('hidden');
+        quickAddForm.classList.remove('hidden');
+
+        if (currentTab === 'MySARA') {
+          renderSaraTab(container);
+          return;
+        }
+
+        var query = searchQuery.trim().toLowerCase();
+
+        if (currentTab === 'Master List') {
+          var totalAll = appState.items.length;
+          var totalInList = appState.items.filter(function (i) { return i.included !== false; }).length;
+          var totalNext = totalAll - totalInList;
+
+          var bar = document.createElement('div');
+          bar.className = 'flex items-center justify-between gap-1.5 mb-2';
+          bar.innerHTML =
+            '<div class="flex items-center gap-1 overflow-x-auto no-scrollbar">' +
+              '<button type="button" data-action="master-sub" data-val="all" class="sub-pill ' + (masterFilter === 'all' ? 'active' : '') + ' px-2.5 py-1 rounded-full text-[10px] font-extrabold whitespace-nowrap">Semua (' + totalAll + ')</button>' +
+              '<button type="button" data-action="master-sub" data-val="included" class="sub-pill ' + (masterFilter === 'included' ? 'active' : '') + ' px-2.5 py-1 rounded-full text-[10px] font-extrabold whitespace-nowrap">Dalam List (' + totalInList + ')</button>' +
+              '<button type="button" data-action="master-sub" data-val="next" class="sub-pill ' + (masterFilter === 'next' ? 'active' : '') + ' px-2.5 py-1 rounded-full text-[10px] font-extrabold whitespace-nowrap">Next Month (' + totalNext + ')</button>' +
+            '</div>' +
+            '<button type="button" data-action="include-all" class="text-[10px] font-extrabold text-pink-700 bg-white/80 border border-white px-2.5 py-1 rounded-full shrink-0 active:scale-95">Pilih Semua</button>';
+          container.appendChild(bar);
+
+          var filteredMaster = appState.items.filter(function (it) {
+            if (query && it.name.toLowerCase().indexOf(query) === -1) return false;
+            if (masterFilter === 'included') return it.included !== false;
+            if (masterFilter === 'next') return it.included === false;
+            return true;
+          });
+
+          if (filteredMaster.length === 0) {
+            emptyState.classList.remove('hidden');
+            return;
+          }
+
+          filteredMaster.forEach(function (it) {
+            container.appendChild(buildMasterCard(it));
+          });
+          return;
+        }
+
+        if (currentTab === 'Kategori') {
+          var catBar = document.createElement('div');
+          catBar.className = 'flex items-center gap-1.5 overflow-x-auto no-scrollbar mb-2';
+          catBar.innerHTML =
+            '<button type="button" data-action="cat-sub" data-val="all" class="sub-pill ' + (categoryFilter === 'all' ? 'active' : '') + ' px-3 py-1 rounded-full text-[10px] font-extrabold whitespace-nowrap">Semua Aktif</button>' +
+            '<button type="button" data-action="cat-sub" data-val="unbought" class="sub-pill ' + (categoryFilter === 'unbought' ? 'active' : '') + ' px-3 py-1 rounded-full text-[10px] font-extrabold whitespace-nowrap">Belum Beli</button>' +
+            '<button type="button" data-action="cat-sub" data-val="bought" class="sub-pill ' + (categoryFilter === 'bought' ? 'active' : '') + ' px-3 py-1 rounded-full text-[10px] font-extrabold whitespace-nowrap">Sudah Beli</button>';
+          container.appendChild(catBar);
+
+          var activeItems = appState.items.filter(function (it) {
+            if (it.included === false) return false;
+            if (query && it.name.toLowerCase().indexOf(query) === -1) return false;
+            if (categoryFilter === 'unbought') return !it.checked;
+            if (categoryFilter === 'bought') return !!it.checked;
+            return true;
+          });
+
+          if (activeItems.length === 0) {
+            emptyState.classList.remove('hidden');
+            return;
+          }
+
+          var groups = [
+            { title: 'Barang Dapur', list: activeItems.filter(function (i) { return i.category === 'Barang Dapur'; }) },
+            { title: 'Bukan Dapur', list: activeItems.filter(function (i) { return i.category !== 'Barang Dapur'; }) }
+          ];
+
+          groups.forEach(function (grp) {
+            if (grp.list.length === 0) return;
+            var sumAvg = grp.list.reduce(function (acc, x) { return acc + (parseFloat(x.avgPrice) || 0); }, 0);
+            var sec = document.createElement('section');
+            sec.className = 'space-y-2.5';
+            sec.innerHTML =
+              '<div class="flex items-center justify-between px-1 pt-1">' +
+                '<h2 class="text-xs font-extrabold uppercase tracking-wider text-pink-950/75">' + grp.title + ' (' + grp.list.length + ')</h2>' +
+                '<span class="text-[11px] font-bold text-pink-700 tabular-nums">' + formatRM(sumAvg) + '</span>' +
+              '</div>';
+            grp.list.forEach(function (it) {
+              sec.appendChild(buildShoppingCard(it));
+            });
+            container.appendChild(sec);
+          });
+        }
+      }
+
+      // Open Edit Modal for an existing item
+      function openEditItemModal(item) {
+        document.getElementById('editItemId').value = item.id;
+        document.getElementById('itemModalTitle').textContent = 'Sunting Barang';
+        document.getElementById('btnSubmitItemModal').textContent = 'Kemaskini Barang';
+        document.getElementById('btnDeleteItemModal').classList.remove('hidden');
+
+        document.getElementById('itemNameInput').value = item.name;
+        document.getElementById('itemCategoryInput').value = item.category || 'Barang Dapur';
+        document.getElementById('itemAvgInput').value = (parseFloat(item.avgPrice) || 0).toFixed(2);
+        document.getElementById('itemSaraInput').checked = !!item.isSara;
+        document.getElementById('itemIncludedInput').checked = item.included !== false;
+
+        manualPriceEdited = true;
+        document.getElementById('autoPriceBadge').textContent = 'Manual';
+        openModal('itemModal');
+      }
+
+      // Attach All Interactive Event Listeners
+      function bindEvents() {
+        // 4 Main Tabs
+        document.getElementById('filterTabs').addEventListener('click', function (e) {
+          var btn = e.target.closest('.tab-btn');
+          if (!btn) return;
+          document.querySelectorAll('.tab-btn').forEach(function (b) {
+            b.classList.remove('active');
+            b.classList.add('text-pink-950/80');
+          });
+          btn.classList.add('active');
+          btn.classList.remove('text-pink-950/80');
+          currentTab = btn.dataset.tab;
+          renderApp();
+        });
+
+        // Search Input
+        var searchInput = document.getElementById('searchInput');
+        var clearSearchBtn = document.getElementById('clearSearchBtn');
+        searchInput.addEventListener('input', function () {
+          searchQuery = searchInput.value;
+          if (searchQuery.length > 0) {
+            clearSearchBtn.classList.remove('hidden');
+            clearSearchBtn.classList.add('flex');
+          } else {
+            clearSearchBtn.classList.add('hidden');
+            clearSearchBtn.classList.remove('flex');
+          }
+          renderApp();
+        });
+
+        clearSearchBtn.addEventListener('click', function () {
+          searchQuery = '';
+          searchInput.value = '';
+          clearSearchBtn.classList.add('hidden');
+          clearSearchBtn.classList.remove('flex');
+          renderApp();
+        });
+
+        // Global MySARA Toggle Switch on Top Summary Card
+        document.getElementById('globalSaraToggle').addEventListener('change', function (e) {
+          appState.saraEnabled = e.target.checked;
+          persistAndSync(true);
+          renderApp();
+          showToast(appState.saraEnabled ? 'Mod MySARA diaktifkan' : 'Mod MySARA dimatikan');
+        });
+
+        // Edit MySARA Limit Modal
+        document.getElementById('btnEditSaraLimitTop').addEventListener('click', function () {
+          document.getElementById('modalSaraEnabled').checked = !!appState.saraEnabled;
+          document.getElementById('modalSaraLimitInput').value = (parseFloat(appState.saraLimit) || 0).toFixed(2);
+          openModal('saraModal');
+        });
+
+        document.getElementById('btnCloseSaraModal').addEventListener('click', function () {
+          closeModal('saraModal');
+        });
+
+        document.getElementById('saraModal').addEventListener('click', function (e) {
+          if (e.target.id === 'saraModal') closeModal('saraModal');
+        });
+
+        document.getElementById('saraSettingsForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          appState.saraEnabled = document.getElementById('modalSaraEnabled').checked;
+          var val = parseFloat(document.getElementById('modalSaraLimitInput').value);
+          appState.saraLimit = !isNaN(val) && val >= 0 ? val : 0;
+          persistAndSync(true);
+          closeModal('saraModal');
+          renderApp();
+          showToast('Tetapan MySARA disimpan');
+        });
+
+        // Quick Add Form (Auto Predict Price)
+        var quickInput = document.getElementById('quickAddInput');
+        var quickPreview = document.getElementById('quickAddPreviewPrice');
+
+        quickInput.addEventListener('input', function () {
+          var v = quickInput.value.trim();
+          if (!v) {
+            quickPreview.classList.add('hidden');
+            return;
+          }
+          var est = estimateItem(v);
+          quickPreview.textContent = formatRM(est.avgPrice);
+          quickPreview.classList.remove('hidden');
+        });
+
+        document.getElementById('quickAddForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = quickInput.value.trim();
+          if (!name) return;
+          var est = estimateItem(name);
+          var newItem = {
+            id: 'item-' + Date.now(),
+            order: 0,
+            createdAt: Date.now(),
+            name: name,
+            category: est.category,
+            avgPrice: est.avgPrice,
+            actualPrice: '',
+            checked: false,
+            included: true,
+            isSara: est.isSara
+          };
+          appState.items.unshift(newItem);
+          quickInput.value = '';
+          quickPreview.classList.add('hidden');
+          persistAndSync(true);
+          renderApp();
+          showToast(name + ' ditambah (' + formatRM(est.avgPrice) + ')');
+        });
+
+        // List Container Delegated Clicks & Changes
+        var listContainer = document.getElementById('listContainer');
+
+        listContainer.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn) return;
+          var action = btn.dataset.action;
+
+          if (action === 'master-sub') {
+            masterFilter = btn.dataset.val || 'all';
+            renderApp();
+            return;
+          }
+
+          if (action === 'cat-sub') {
+            categoryFilter = btn.dataset.val || 'all';
+            renderApp();
+            return;
+          }
+
+          if (action === 'include-all') {
+            appState.items.forEach(function (it) { it.included = true; });
+            persistAndSync(true);
+            renderApp();
+            showToast('Semua barang dimasukkan ke list');
+            return;
+          }
+
+          if (action === 'select-month') {
+            selectedMonthId = btn.dataset.monthId || 'current';
+            renderApp();
+            return;
+          }
+
+          if (action === 'open-new-month') {
+            document.getElementById('nextMonthNameInput').value = 'Januari 2027 (Bulan ' + ((appState.history ? appState.history.length : 0) + 2) + ')';
+            openModal('newMonthModal');
+            return;
+          }
+
+          var card = btn.closest('[data-id]');
+          if (!card) return;
+          var item = appState.items.find(function (i) { return i.id === card.dataset.id; });
+          if (!item) return;
+
+          if (action === 'toggle-buy') {
+            item.checked = !item.checked;
+            if (item.checked && (item.actualPrice === '' || item.actualPrice === null)) {
+              item.actualPrice = (parseFloat(item.avgPrice) || 0).toFixed(2);
+            }
+            persistAndSync(true);
+            renderApp();
+          } else if (action === 'edit-item') {
+            openEditItemModal(item);
+          } else if (action === 'delete-item') {
+            appState.items = appState.items.filter(function (i) { return i.id !== item.id; });
+            persistAndSync(true);
+            renderApp();
+            showToast(item.name + ' dipadam');
+          }
+        });
+
+        listContainer.addEventListener('change', function (e) {
+          var target = e.target;
+          var action = target.dataset.action;
+
+          if (action === 'toggle-sara-mode') {
+            appState.saraEnabled = target.checked;
+            persistAndSync(true);
+            renderApp();
+            showToast(appState.saraEnabled ? 'Mod MySARA diaktifkan' : 'Mod MySARA dimatikan');
+            return;
+          }
+
+          if (action === 'sara-limit-inline') {
+            var val = parseFloat(target.value);
+            appState.saraLimit = !isNaN(val) && val >= 0 ? val : 0;
+            persistAndSync(true);
+            renderApp();
+            showToast('Had MySARA: ' + formatRM(appState.saraLimit));
+            return;
+          }
+
+          if (action === 'toggle-include') {
+            var card = target.closest('[data-id]');
+            if (!card) return;
+            var item = appState.items.find(function (i) { return i.id === card.dataset.id; });
+            if (!item) return;
+            item.included = target.checked;
+            persistAndSync(true);
+            renderApp();
+            showToast(item.included ? item.name + ' masuk list bulan ini' : item.name + ' disimpan untuk next month');
+          }
+        });
+
+        var priceTimer = null;
+        listContainer.addEventListener('input', function (e) {
+          var target = e.target;
+          if (target.dataset.action !== 'actual-price') return;
+
+          var card = target.closest('[data-id]');
+          if (!card) return;
+          var item = appState.items.find(function (i) { return i.id === card.dataset.id; });
+          if (!item) return;
+
+          item.actualPrice = target.value;
+          var num = parseFloat(target.value);
+          if (target.value !== '' && !isNaN(num) && num > 0 && !item.checked) {
+            item.checked = true;
+            var checkBtn = card.querySelector('[data-action="toggle-buy"]');
+            if (checkBtn) {
+              checkBtn.classList.add('is-checked');
+              checkBtn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" /></svg>';
+            }
+            card.classList.add('is-bought');
+          }
+
+          updateSummaries();
+          clearTimeout(priceTimer);
+          priceTimer = setTimeout(function () {
+            persistAndSync(true);
+          }, 350);
+        });
+
+        // Add / Edit Item Modal Handlers
+        var itemNameInput = document.getElementById('itemNameInput');
+        var itemAvgInput = document.getElementById('itemAvgInput');
+        var itemCategoryInput = document.getElementById('itemCategoryInput');
+        var itemSaraInput = document.getElementById('itemSaraInput');
+        var itemIncludedInput = document.getElementById('itemIncludedInput');
+
+        itemNameInput.addEventListener('input', function () {
+          if (document.getElementById('editItemId').value) return;
+          var est = estimateItem(itemNameInput.value);
+          itemCategoryInput.value = est.category;
+          itemSaraInput.checked = est.isSara;
+          if (!manualPriceEdited) {
+            itemAvgInput.value = est.avgPrice > 0 ? est.avgPrice.toFixed(2) : '';
+            document.getElementById('autoPriceBadge').textContent = 'Auto';
+          }
+        });
+
+        itemAvgInput.addEventListener('input', function () {
+          manualPriceEdited = true;
+          document.getElementById('autoPriceBadge').textContent = 'Manual';
+        });
+
+        document.getElementById('btnOpenAdd').addEventListener('click', function () {
+          document.getElementById('editItemId').value = '';
+          document.getElementById('itemForm').reset();
+          document.getElementById('itemModalTitle').textContent = 'Tambah Barang';
+          document.getElementById('btnSubmitItemModal').textContent = 'Simpan Barang';
+          document.getElementById('btnDeleteItemModal').classList.add('hidden');
+          itemIncludedInput.checked = true;
+          manualPriceEdited = false;
+          document.getElementById('autoPriceBadge').textContent = 'Auto';
+          openModal('itemModal');
+        });
+
+        document.getElementById('btnCloseItemModal').addEventListener('click', function () {
+          closeModal('itemModal');
+        });
+
+        document.getElementById('itemModal').addEventListener('click', function (e) {
+          if (e.target.id === 'itemModal') closeModal('itemModal');
+        });
+
+        document.getElementById('btnDeleteItemModal').addEventListener('click', function () {
+          var id = document.getElementById('editItemId').value;
+          if (!id) return;
+          appState.items = appState.items.filter(function (i) { return i.id !== id; });
+          persistAndSync(true);
+          closeModal('itemModal');
+          renderApp();
+          showToast('Barang dipadam');
+        });
+
+        document.getElementById('itemForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var name = itemNameInput.value.trim();
+          if (!name) return;
+
+          var editId = document.getElementById('editItemId').value;
+          var est = estimateItem(name);
+          var avg = parseFloat(itemAvgInput.value);
+          if (isNaN(avg)) avg = est.avgPrice;
+
+          if (editId) {
+            var existing = appState.items.find(function (i) { return i.id === editId; });
+            if (existing) {
+              existing.name = name;
+              existing.category = itemCategoryInput.value;
+              existing.avgPrice = avg;
+              existing.isSara = itemSaraInput.checked;
+              existing.included = itemIncludedInput.checked;
+            }
+            persistAndSync(true);
+            closeModal('itemModal');
+            renderApp();
+            showToast('Barang dikemaskini');
+            return;
+          }
+
+          appState.items.unshift({
+            id: 'item-' + Date.now(),
+            order: 0,
+            createdAt: Date.now(),
+            name: name,
+            category: itemCategoryInput.value,
+            avgPrice: avg,
+            actualPrice: '',
+            checked: false,
+            included: itemIncludedInput.checked,
+            isSara: itemSaraInput.checked
+          });
+
+          persistAndSync(true);
+          closeModal('itemModal');
+          renderApp();
+          showToast('Barang disimpan');
+        });
+
+        // New Month Modal Handlers
+        document.getElementById('btnCloseNewMonthModal').addEventListener('click', function () {
+          closeModal('newMonthModal');
+        });
+
+        document.getElementById('newMonthModal').addEventListener('click', function (e) {
+          if (e.target.id === 'newMonthModal') closeModal('newMonthModal');
+        });
+
+        document.getElementById('newMonthForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var nextLabel = document.getElementById('nextMonthNameInput').value.trim();
+          if (!nextLabel) return;
+
+          var m = getMetrics();
+          var limit = parseFloat(appState.saraLimit) || 0;
+          var actualOrEst = m.totalSebenar > 0 ? m.totalSebenar : m.totalAnggaran;
+          var saraSpent = appState.saraEnabled
+            ? Math.min(limit, m.saraSebenar > 0 ? m.saraSebenar : m.saraAnggaran)
+            : 0;
+
+          var snapshot = {
+            id: 'hist-' + Date.now(),
+            label: appState.activeMonthLabel,
+            isLive: false,
+            isProjected: false,
+            totalAnggaran: m.totalAnggaran,
+            totalSebenar: actualOrEst,
+            saraUsed: saraSpent,
+            dapurTotal: m.dapurTotal,
+            bukanDapurTotal: m.bukanDapurTotal,
+            boughtCount: m.boughtCount,
+            includedCount: m.includedCount,
+            topItems: m.breakdown.slice().sort(function (a, b) { return b.price - a.price; }).slice(0, 5)
+          };
+
+          if (!Array.isArray(appState.history)) appState.history = [];
+          appState.history.unshift(snapshot);
+          appState.activeMonthLabel = nextLabel;
+
+          if (document.getElementById('nextMonthDisableSara').checked) {
+            appState.saraEnabled = false;
+          }
+          if (document.getElementById('nextMonthResetTicks').checked) {
+            appState.items.forEach(function (it) {
+              it.checked = false;
+              it.actualPrice = '';
+            });
+          }
+
+          selectedMonthId = 'current';
+          persistAndSync(true);
+          closeModal('newMonthModal');
+          renderApp();
+          showToast('Bulan baru dimulakan: ' + nextLabel);
+        });
+
+        // Room Code Modal & Copy Link
+        document.getElementById('btnOpenRoom').addEventListener('click', function () {
+          document.getElementById('roomCodeInput').value = currentRoom;
+          openModal('roomModal');
+        });
+
+        document.getElementById('btnCloseRoom').addEventListener('click', function () {
+          closeModal('roomModal');
+        });
+
+        document.getElementById('roomModal').addEventListener('click', function (e) {
+          if (e.target.id === 'roomModal') closeModal('roomModal');
+        });
+
+        document.getElementById('btnGenerateRoom').addEventListener('click', function () {
+          var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+          var code = 'SOPH-';
+          for (var i = 0; i < 4; i++) {
+            code += chars[Math.floor(Math.random() * chars.length)];
+          }
+          document.getElementById('roomCodeInput').value = code;
+        });
+
+        document.getElementById('roomForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var clean = document.getElementById('roomCodeInput').value.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '');
+          if (!clean) return;
+          currentRoom = clean;
+          appState = loadState(currentRoom);
+          closeModal('roomModal');
+          renderApp();
+          if (window.__connectCloudRoom) window.__connectCloudRoom(currentRoom);
+          showToast('Bersambung ke ' + currentRoom);
+        });
+
+        document.getElementById('btnCopyLink').addEventListener('click', function () {
+          var url = new URL(window.location.href);
+          url.searchParams.set('room', currentRoom);
+          var temp = document.createElement('input');
+          temp.value = url.toString();
+          document.body.appendChild(temp);
+          temp.select();
+          document.execCommand('copy');
+          document.body.removeChild(temp);
+
+          var lbl = document.getElementById('copyLinkLabel');
+          lbl.textContent = 'Disalin!';
+          showToast('Pautan kod ' + currentRoom + ' disalin');
+          setTimeout(function () {
+            lbl.textContent = 'Salin Pautan';
+          }, 2000);
+        });
+
+        // Reset Modal
+        document.getElementById('btnOpenReset').addEventListener('click', function () {
+          openModal('resetModal');
+        });
+
+        document.getElementById('btnCancelReset').addEventListener('click', function () {
+          closeModal('resetModal');
+        });
+
+        document.getElementById('resetModal').addEventListener('click', function (e) {
+          if (e.target.id === 'resetModal') closeModal('resetModal');
+        });
+
+        document.getElementById('btnClearTicks').addEventListener('click', function () {
+          appState.items.forEach(function (it) {
+            it.checked = false;
+            it.actualPrice = '';
+          });
+          persistAndSync(true);
+          closeModal('resetModal');
+          renderApp();
+          showToast('Tanda beli dikosongkan');
+        });
+
+        document.getElementById('btnRestoreDefault').addEventListener('click', function () {
+          appState.items = cloneDefaultItems();
+          persistAndSync(true);
+          closeModal('resetModal');
+          renderApp();
+          showToast('22 barang asal dipulihkan');
+        });
+      }
+
+      // Expose safe bridge for background cloud sync module
+      window.__getLocalAppState = function () {
+        return { room: currentRoom, state: appState };
+      };
+
+      window.__applyRemoteState = function (remoteData) {
+        if (!remoteData || !Array.isArray(remoteData.items) || remoteData.items.length === 0) {
+          return;
+        }
+        if ((remoteData.updatedAt || 0) <= (appState.updatedAt || 0)) {
+          return;
+        }
+        appState = {
+          items: remoteData.items,
+          saraEnabled: typeof remoteData.saraEnabled === 'boolean' ? remoteData.saraEnabled : appState.saraEnabled,
+          saraLimit: typeof remoteData.saraLimit === 'number' ? remoteData.saraLimit : appState.saraLimit,
+          activeMonthLabel: remoteData.activeMonthLabel || appState.activeMonthLabel,
+          history: Array.isArray(remoteData.history) ? remoteData.history : appState.history,
+          updatedAt: remoteData.updatedAt
+        };
+        saveStateLocal(currentRoom, appState);
+        renderApp();
+      };
+
+      // Boot Immediately on DOM Ready
+      function start() {
+        bindEvents();
+        renderApp();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', start);
+      } else {
+        start();
+      }
+    })();
+  </script>
+
+  <!-- Optional Non-Blocking Firebase 2-Phone Live Sync Module -->
+  <script type="module">
+    (async function () {
+      var dot = document.getElementById('syncDot');
+      var statusText = document.getElementById('syncStatusText');
+
+      function setStatus(live, label) {
+        if (dot) dot.className = live ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-pink-400';
+        if (statusText) statusText.textContent = label;
+      }
+
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          setStatus(true, 'Offline Ready');
+          return;
+        }
+
+        var firebaseConfig = JSON.parse(__firebase_config);
+        var appId = typeof __app_id !== 'undefined' ? __app_id : 'senarai-belanja-app';
+
+        var appMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js');
+        var authMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js');
+        var fsMod = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+
+        var app = appMod.initializeApp(firebaseConfig);
+        var auth = authMod.getAuth(app);
+        var db = fsMod.getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await authMod.signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await authMod.signInAnonymously(auth);
+        }
+
+        var unsub = null;
+
+        function getDocRef(roomCode) {
+          return fsMod.doc(db, 'artifacts', appId, 'public', 'data', 'shopping_rooms_v5', roomCode);
+        }
+
+        window.__pushCloudState = async function (roomCode, stateObj) {
+          try {
+            await fsMod.setDoc(getDocRef(roomCode), stateObj, { merge: true });
+          } catch (err) {}
+        };
+
+        window.__connectCloudRoom = function (roomCode) {
+          if (unsub) {
+            try { unsub(); } catch (e) {}
+            unsub = null;
+          }
+          setStatus(false, 'Menyambung');
+          unsub = fsMod.onSnapshot(
+            getDocRef(roomCode),
+            function (snap) {
+              setStatus(true, 'Live Sync');
+              if (!snap.exists()) {
+                var local = window.__getLocalAppState();
+                if (local && local.state && Array.isArray(local.state.items) && local.state.items.length > 0) {
+                  window.__pushCloudState(roomCode, local.state);
+                }
+                return;
+              }
+              var data = snap.data();
+              if (data && Array.isArray(data.items) && data.items.length > 0) {
+                window.__applyRemoteState(data);
+              }
+            },
+            function () {
+              setStatus(true, 'Offline Ready');
+            }
+          );
+        };
+
+        var initial = window.__getLocalAppState();
+        if (initial && initial.room) {
+          window.__connectCloudRoom(initial.room);
+        }
+      } catch (e) {
+        setStatus(true, 'Offline Ready');
+      }
+    })();
+  </script>
+</body>
+</html>
